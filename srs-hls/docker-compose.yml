@@ -19,8 +19,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '10.0'
-          memory: 10G
+          cpus: '4.0'
+          memory: 8G
 
   nginx-cdn-edge:
     image: nginx:alpine
@@ -39,7 +39,7 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '4.0'
+          cpus: '2.0'
           memory: 2G
 
   certbot:
@@ -50,6 +50,11 @@ services:
       - certbot-webroot:/var/www/certbot
       - certbot-certs:/etc/letsencrypt
     entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done'"
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 256M
 
 volumes:
   srs-data:
