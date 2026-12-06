@@ -38,13 +38,19 @@ func HandleOnPublish(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		log.Printf("on_publish: failed to check ban for %s: %v", req.Ip, err)
 	}
-	if banned {
+	if err != nil || banned {
 		log.Printf("on_publish: rejected banned IP %s (stream: %s)", req.Ip, req.Stream)
 		w.Header().Set("Content-Type", "application/json")
 		w.Write([]byte(`{"code": 1, "data": "ip banned"}`))
 		return
 	}
 
+	if err := CheckPublishSecurity(req.Stream); err != nil {
+		log.Printf("on_publish: security authorization rejected")
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"code": 1, "data": "auth failed"}`))
+		return
+	}
 	hlsToken, thumbToken, err := activateStream(req.Stream)
 	if err != nil {
 		log.Printf("on_publish rejected for %s: %v", req.Stream, err)
